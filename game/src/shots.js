@@ -4,14 +4,17 @@
 // screenshots are renders of the game's own code. A ?auto= driver plays
 // the real game with synthetic keys through the same input path, so a
 // win and a loss can both be proven without a human at the keyboard.
-import { GROUND_Y } from './config.js';
+import { GROUND_Y, WORLD_LEN, VIEW_W } from './config.js';
 
 export function applyShot(g, name) {
   g.shot = name;
   g.t = 1.23; // frozen clock: the same flame flicker every render
+  const frameCam = () => {
+    g.camX = Math.max(0, Math.min(WORLD_LEN - VIEW_W, g.turkey.x - 320));
+  };
   if (name === 'start') {
     g.mode = 'title';
-    g.turkey.x = 300; g.turkey.y = GROUND_Y;
+    g.turkey.x = 780; g.turkey.y = GROUND_Y;
     g.farmer.x = 60; g.farmer.state = 'PATROLI'; g.farmer.dir = 1;
     g.score = 0; g.lives = 3;
   } else if (name === 'play') {
@@ -24,9 +27,9 @@ export function applyShot(g, name) {
     g.world.knives = [{ x: 1740, y: 200, vy: 430, stuck: 0 }];
   } else if (name === 'kitchen') {
     g.mode = 'playing';
-    g.turkey.x = 3210; g.turkey.y = GROUND_Y - 70; g.turkey.vy = -200; g.turkey.onGround = false;
+    g.turkey.x = 3060; g.turkey.y = GROUND_Y - 70; g.turkey.vy = -200; g.turkey.onGround = false;
     g.turkey.runPhase = 4.4;
-    g.farmer.x = 3010; g.farmer.state = 'MENGEPUNG'; g.farmer.dir = 1; g.farmer.stateT = 0.6;
+    g.farmer.x = 2960; g.farmer.state = 'MENGEPUNG'; g.farmer.dir = 1; g.farmer.stateT = 0.6;
     g.dog.active = true; g.dog.state = 'KEJAR'; g.dog.x = 3420; g.dog.y = GROUND_Y;
     g.score = 420; g.lives = 2; g.turkey.stamina = 55;
     g.world.ventT = 0.3;
@@ -41,6 +44,7 @@ export function applyShot(g, name) {
     g.farmer.x = 3300; g.farmer.state = 'MENCARI'; g.farmer.dir = 1;
     g.score = 610; g.lives = 2; g.turkey.stamina = 40;
   }
+  frameCam();
 }
 
 // Synthetic play: the same keys a human would press, decided from the

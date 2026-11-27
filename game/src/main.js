@@ -152,7 +152,6 @@ function drawTitle(g) {
 function drawEnd(g, escaped) {
   drawWorld(ctx, g, g.camX, g.t);
   if (escaped) {
-    drawGate(ctx, 3520 - g.camX, g.t);
     drawTurkey(ctx, g.turkey.x - g.camX, GROUND_Y, g.t, false, 2, 0);
   } else {
     drawFarmer(ctx, g.farmer.x - g.camX, GROUND_Y, 'KEJAR', 0, 1, g.t);
@@ -177,7 +176,7 @@ function drawEnd(g, escaped) {
   const blink = 0.6 + 0.4 * Math.sin(g.t * 4);
   ctx.fillStyle = `rgba(255,215,106,${blink})`;
   ctx.font = 'bold 24px Georgia, serif';
-  ctx.fillText('TEKAN ENTER ATAU KLIK UNTUK LARI LAGI', VIEW_W / 2, 368);
+  ctx.fillText('TEKAN ENTER ATAU KLIK UNTUK LARI LAGI', VIEW_W / 2, 424);
 }
 
 function draw(g) {
@@ -192,11 +191,12 @@ function draw(g) {
   drawHUD(ctx, g);
   if (g.toastT > 0) {
     ctx.fillStyle = 'rgba(30,16,6,0.8)';
+    ctx.font = 'bold 18px Georgia, serif';
     const w = ctx.measureText(g.toast).width + 36;
     ctx.beginPath();
     ctx.roundRect((VIEW_W - w) / 2, 84, w, 36, 10);
     ctx.fill();
-    ctx.fillStyle = '#ffd76a'; ctx.font = 'bold 18px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffd76a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(g.toast, VIEW_W / 2, 103);
   }
   drawButtons(ctx, 'playing');
@@ -233,7 +233,11 @@ function frame(now) {
     eff.left = auto.left; eff.right = auto.right; eff.sprint = auto.sprint;
     eff.hideHeld = auto.hideHeld;
     if (auto.jump) eff.jump = true;
-    if (auto.confirm && game.mode !== 'playing') { startRun(game); return; }
+    // Let the end screen breathe before the self-play driver runs again.
+    if (auto.confirm && game.mode !== 'playing') {
+      if (!game.autoRestartAt) game.autoRestartAt = game.t + 2.5;
+      if (game.t >= game.autoRestartAt) { game.autoRestartAt = 0; startRun(game); return; }
+    }
   } else if (input.consumeConfirm() && game.mode !== 'playing') {
     audio.unlock();
     startRun(game);
@@ -261,6 +265,7 @@ function boot() {
   if (shot) applyShot(game, shot);
   const auto = params.get('auto');
   if (auto === 'win' || auto === 'lose') { game.auto = auto; startRun(game); }
+  window.__game = game; // for play-testing and debugging from the console
   document.addEventListener('visibilitychange', () => { frame.last = performance.now(); });
   requestAnimationFrame(frame);
 }

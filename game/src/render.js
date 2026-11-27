@@ -124,7 +124,7 @@ function drawGate(ctx, x, t) {
   ctx.fillStyle = '#7fae4c';
   ctx.fillRect(x - 8, GROUND_Y - 150, 116, 18);
   ctx.fillStyle = '#fff3d6';
-  text(ctx, 'KEBEBASAN ★', x + 50, GROUND_Y - 168, 16, '#fff3d6', 'center');
+  text(ctx, 'KEBEBASAN ★', Math.min(x + 50, VIEW_W - 62), GROUND_Y - 168, 16, '#fff3d6', 'center');
   const sway = Math.sin(t * 2.2) * 5;
   ctx.fillStyle = '#ffd76a';
   ctx.beginPath(); ctx.moveTo(x + 50 + sway, GROUND_Y - 128); ctx.lineTo(x + 62 + sway, GROUND_Y - 108); ctx.lineTo(x + 38 + sway, GROUND_Y - 108); ctx.closePath(); ctx.fill();
@@ -246,8 +246,8 @@ export function drawHUD(ctx, g) {
   rr(ctx, 790, 14, Math.max(8, 150 * (g.turkey.stamina / 100)), 14, 7); ctx.fill();
   text(ctx, 'STAMINA', 790, 42, 11, '#9fd8f7');
   // Farmer status — the thinking farmer, named in the HUD.
-  ctx.fillStyle = g.farmer.state === 'KEJAR' || g.farmer.state === 'MENGEPUNG' ? '#e74c3c' : '#ffd76a';
-  text(ctx, `STATUS PETANI: ${farmerLabel(g.farmer)}`, 790, 58, 12, g.farmer.state === 'KEJAR' || g.farmer.state === 'MENGEPUNG' ? '#ff8a7a' : '#ffd76a');
+  const hot = g.farmer.state === 'KEJAR' || g.farmer.state === 'MENGEPUNG';
+  text(ctx, `STATUS PETANI: ${farmerLabel(g.farmer)}`, 944, 58, 12, hot ? '#ff8a7a' : '#ffd76a', 'right');
 }
 
 export function drawWorld(ctx, g, camX, t) {
@@ -312,7 +312,7 @@ export function drawWorld(ctx, g, camX, t) {
       }
     }
   }
-  drawGate(ctx, GATE_X - camX, t);
+  if (GATE_X - camX > -160 && GATE_X - camX < VIEW_W + 160) drawGate(ctx, GATE_X - camX, t);
   // Falling knives.
   for (const k of g.world.knives) {
     const x = k.x - camX;

@@ -25,9 +25,12 @@ if (existsSync(join(repoRoot, 'screenshots'))) {
 
 // The caps match the scorer's own: four screenshots at most, each under
 // 256 KiB, and the game under its file-count and size limits, so a
-// dossier written here is one the gate accepts.
+// dossier written here is one the gate accepts. The dossier is written
+// twice-checked: buildDossier throws on a bad tree, and the file must
+// exist afterwards, so a silent empty hand-in is impossible.
+const dossierPath = join(outputDir, 'dossier.json');
 writeFileSync(
-  join(outputDir, 'dossier.json'),
+  dossierPath,
   buildDossier(outputDir, {
     text_max_bytes: 163840,
     screenshots: { max: 4, max_bytes: 262144 },
@@ -36,3 +39,4 @@ writeFileSync(
     game_path_max_bytes: 1000,
   }),
 );
+if (!existsSync(dossierPath)) throw new Error('dossier.json was not written');
